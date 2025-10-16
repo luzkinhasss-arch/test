@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DENTRO DA SAFE</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <h1>DENTRO DA SAFE</h1>
+  <div class="buttons">
+    <button class="login">Entrar</button>
+    <button class="signup">Cadastrar-se</button>
+  </div>
+  <div id="userInfo"></div>
+</header>
+
+<div class="container">
+  <nav class="sidebar">
+    <div class="sidebar-item">🗺️ MAPA ABERTO</div>
+    <div class="sidebar-item">🏆 4X4</div>
+    <div class="sidebar-item">🎁 RECOMPENSAS</div>
+    <div class="sidebar-item">💎 CLUBE VIP</div>
+    <div class="sidebar-item">📈 MELHOR DA SEMANA</div>
+    <div class="sidebar-item">🔗 AFILIADO</div>
+    <div class="sidebar-item">📢 PROMOÇÕES</div>
+    <div class="sidebar-item">📲 BAIXAR APP</div>
+    <div class="sidebar-item">🎧 SUPORTE</div>
+  </nav>
+
+  <main>
+    <div class="banner">
+      <h2>Aposte nos times de FF</h2>
+      <p>Apostas 100% confiáveis!</p>
+      <div class="banner-button">Inscrever-se</div>
+    </div>
+
+    <div class="sections">
+      <div class="card">
+        <h3>Mapa Aberto (Mobile/Emuladores)</h3>
+        <p>Aproveite para apostar nos melhores campeonatos de mapa aberto</p>
+        <div class="card-button">Ir para Campeonatos</div>
+      </div>
+      <div class="card">
+        <h3>4x4 (Mobile/Emuladores)</h3>
+        <p>Mergulhe nas apostas de 4x4</p>
+        <div class="card-button">Ir para 4x4</div>
+      </div>
+    </div>
+
+    <div class="game-section">
+      <h3>Mapa Aberto</h3>
+      <div class="game-item">COPA NFA <span>🔥</span></div>
+      <div class="game-item">COPA NOBRU <span>🔥</span></div>
+    </div>
+    <div class="game-section">
+      <h3>4X4</h3>
+      <div class="game-item">TEAM MANOMAX X TEAM TWO9 <span>🔥</span></div>
+      <div class="game-item">TEAM MANDELA X TEAM XAUAN <span>🔥</span></div>
+    </div>
+
+    <div class="contest">
+      <h3>Próximo Concurso</h3>
+      <div class="countdown" id="countdown">00:00:00</div>
+    </div>
+  </main>
+</div>
+<!-- ===== MENU INFERIOR MOBILE ===== -->
+<div class="bottom-nav">
+  <div class="bottom-item" id="menuToggle">
+    <span class="icon">☰</span>
+    <span class="label">Menu</span>
+  </div>
+  <div class="bottom-item">
+    <span class="icon">🎰</span>
+    <span class="label">Cassino</span>
+  </div>
+  <div class="bottom-item">
+    <span class="icon">🤝</span>
+    <span class="label">Afiliado</span>
+  </div>
+  <div class="bottom-item">
+    <span class="icon">⚽</span>
+    <span class="label">Esportes</span>
+  </div>
+  <div class="bottom-item">
+    <span class="icon">👤</span>
+    <span class="label">Conta</span>
+  </div>
+</div>
+
+<!-- Overlay para o menu mobile -->
+<div class="menu-overlay" id="menuOverlay"></div>
+
+
+
+<!-- ===== MODAL ===== -->
+<div id="overlay">
+  <div id="authModal">
+    <button id="closeModal">×</button>
+
+    <div id="loginContent">
+      <h2>Entrar</h2>
+      <div id="authErrorLogin"></div>
+      <div class="input-icon" data-icon="👤">
+        <input type="text" placeholder="Usuário">
+      </div>
+      <div class="input-icon" data-icon="🔒">
+        <input type="password" placeholder="Senha">
+      </div>
+      <label class="remember"><input type="checkbox" id="rememberMe"> Lembrar-me</label>
+      <button>Entrar</button>
+      <p style="text-align:right;"><span id="forgotPassword">Esqueci minha senha</span></p>
+      <p>Não tem conta? <span id="toSignup">Cadastrar-se</span></p>
+    </div>
+
+    <div id="signupContent" style="display:none;">
+      <h2 style="color:#ffae00;">Cadastrar-se</h2>
+      <div id="authErrorSignup"></div>
+      <div class="input-icon" data-icon="👤">
+        <input type="text" placeholder="Usuário">
+      </div>
+      <div class="input-icon" data-icon="📧">
+        <input type="email" placeholder="Email">
+      </div>
+      <div class="input-icon" data-icon="🔒">
+        <input type="password" placeholder="Senha">
+      </div>
+      <button>Cadastrar</button>
+      <p>Já tem conta? <span id="toLogin">Entrar</span></p>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== CONTADOR =====
+const countdownEl = document.getElementById('countdown');
+const nextContest = new Date(); nextContest.setHours(nextContest.getHours()+1);
+function updateCountdown(){
+  const now=new Date(); const diff=nextContest-now;
+  if(diff<=0){ countdownEl.textContent="00:00:00"; clearInterval(interval); return; }
+  const hours=String(Math.floor(diff/(1000*60*60))).padStart(2,'0');
+  const minutes=String(Math.floor((diff%(1000*60*60))/(1000*60))).padStart(2,'0');
+  const seconds=String(Math.floor((diff%(1000*60))/1000)).padStart(2,'0');
+  countdownEl.textContent=`${hours}:${minutes}:${seconds}`;
+}
+const interval=setInterval(updateCountdown,1000); updateCountdown();
+
+// ===== MODAL =====
+const overlay=document.getElementById('overlay');
+const authModal=document.getElementById('authModal');
+const loginContent=document.getElementById('loginContent');
+const signupContent=document.getElementById('signupContent');
+const loginBtn=document.querySelector('.login');
+const signupBtn=document.querySelector('.signup');
+const closeModalBtn=document.getElementById('closeModal');
+const toSignup=document.getElementById('toSignup');
+const toLogin=document.getElementById('toLogin');
+const forgotPassword=document.getElementById('forgotPassword');
+const loginError = document.getElementById('authErrorLogin');
+const signupError = document.getElementById('authErrorSignup');
+const rememberMe = document.getElementById('rememberMe');
+const buttonsContainer = document.querySelector('.buttons');
+const userInfo = document.getElementById('userInfo');
+
+function openModal(isLogin=true){
+  overlay.style.display='flex';
+  setTimeout(()=>overlay.style.opacity=1,10);
+  authModal.style.opacity=0; authModal.style.transform='translateY(-30px)';
+  setTimeout(()=>{authModal.style.opacity=1; authModal.style.transform='translateY(0)';},10);
+  if(isLogin){ loginContent.style.display='block'; signupContent.style.display='none'; loginError.style.display='none'; }
+  else { loginContent.style.display='none'; signupContent.style.display='block'; signupError.style.display='none'; }
+}
+
+loginBtn.addEventListener('click',()=>openModal(true));
+signupBtn.addEventListener('click',()=>openModal(false));
+closeModalBtn.addEventListener('click',()=>{ authModal.style.opacity=0; authModal.style.transform='translateY(-30px)'; overlay.style.opacity=0; setTimeout(()=>overlay.style.display='none',300); });
+overlay.addEventListener('click', e => { if(e.target === overlay){ closeModalBtn.click(); } });
+toSignup.addEventListener('click',()=>openModal(false));
+toLogin.addEventListener('click',()=>openModal(true));
+forgotPassword.addEventListener('click',()=>{ alert("Funcionalidade de recuperação de senha não implementada."); });
+
+// ===== LOGIN =====
+loginContent.querySelector('button').addEventListener('click',()=>{
+  const username = loginContent.querySelector('input[type="text"]').value.trim();
+  const password = loginContent.querySelector('input[type="password"]').value.trim();
+  if(!username || !password){ loginError.textContent="Preencha todos os campos."; loginError.style.display='block'; return; }
+
+  fetch('/api/login', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({username,password})
+  })
+  .then(res=>res.json())
+  .then(data=>{
+    if(data.success){
+      buttonsContainer.style.display = 'none';
+      renderUser(username);
+      if(rememberMe.checked) localStorage.setItem('rememberedUser', username);
+      closeModalBtn.click();
+    } else {
+      loginError.textContent = data.message || "Usuário ou senha incorretos.";
+      loginError.style.display='block';
+    }
+  })
+  .catch(()=>{ loginError.textContent="Erro no servidor."; loginError.style.display='block'; });
+});
+
+// ===== SIGNUP =====
+signupContent.querySelector('button').addEventListener('click',()=>{
+  const username = signupContent.querySelector('input[type="text"]').value.trim();
+  const email = signupContent.querySelector('input[type="email"]').value.trim();
+  const password = signupContent.querySelector('input[type="password"]').value.trim();
+  if(!username || !email || !password){ signupError.textContent="Preencha todos os campos."; signupError.style.display='block'; return; }
+
+  fetch('/api/signup', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({username,email,password})
+  })
+  .then(res=>res.json())
+  .then(data=>{
+    if(data.success){
+      openModal(true);
+    } else {
+      signupError.textContent = data.message || "Erro no cadastro.";
+      signupError.style.display='block';
+    }
+  })
+  .catch(()=>{ signupError.textContent="Erro no servidor."; signupError.style.display='block'; });
+});
+
+// ===== LOGOUT =====
+function logoutUser(){
+  localStorage.removeItem('rememberedUser');
+  userInfo.style.display = 'none';
+  buttonsContainer.style.display = 'flex';
+}
+// ===== LOGIN / SIGNUP / LOGOUT =====
+loginContent.querySelector('button').addEventListener('click',()=>{ /* ... (igual ao seu código anterior) ... */ });
+
+
+// ===== RENDER USUÁRIO (COM ÍCONE) =====
+function renderUser(username){
+  userInfo.innerHTML = `
+    <img src="https://cdn-icons-png.flaticon.com/512/1077/1077114.png" alt="perfil">
+    <span>Olá, ${username}</span>
+    <button id="logoutBtn">Sair</button>
+  `;
+  userInfo.style.display = 'flex';
+  document.getElementById('logoutBtn').addEventListener('click', logoutUser);
+}
+
+// ===== AUTO LOGIN (LEMBRAR-ME) =====
+window.addEventListener('load',()=>{
+  const remembered = localStorage.getItem('rememberedUser');
+  if(remembered){
+    buttonsContainer.style.display = 'none';
+    renderUser(remembered);
+  }
+  // ===== MOBILE MENU =====
+const sidebar = document.querySelector('.sidebar');
+const menuToggle = document.getElementById('menuToggle');
+menuToggle.addEventListener('click', ()=> {
+  sidebar.classList.toggle('active');
+});
+
+// ===== ALTERAR BOTÃO DO BANNER PARA "Aposte Já" NO MOBILE =====
+const bannerAction = document.getElementById('bannerAction');
+function checkMobile(){
+  if(window.innerWidth <= 768) bannerAction.textContent = "Aposte Já";
+  else bannerAction.textContent = "Inscrever-se";
+}
+checkMobile();
+window.addEventListener('resize', checkMobile);
+
+});
+// ===== MENU MOBILE (abrir/fechar) =====
+const menuToggle = document.getElementById('menuToggle');
+const sidebar = document.querySelector('nav.sidebar');
+const menuOverlay = document.getElementById('menuOverlay');
+
+menuToggle.addEventListener('click', () => {
+  const isActive = sidebar.classList.toggle('mobile-active');
+  menuOverlay.classList.toggle('active', isActive);
+});
+
+menuOverlay.addEventListener('click', () => {
+  sidebar.classList.remove('mobile-active');
+  menuOverlay.classList.remove('active');
+});
+
+</script>
+</body>
+</html>
